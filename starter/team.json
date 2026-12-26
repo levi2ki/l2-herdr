@@ -1,0 +1,11 @@
+{
+  "members": [
+    { "id": "orchestrator", "name": "Orchestrator", "role": "orchestrator", "program": "claude", "model": "haiku", "args": ["--effort", "low"], "brief": "briefs/orchestrator.md", "description": "Раздаёт работу, код не пишет." },
+    { "id": "pm", "name": "PM", "role": "pm", "program": "claude", "model": "haiku", "args": ["--effort", "low"], "brief": "briefs/pm.md", "description": "Пишет proposal, код не пишет." },
+    { "id": "techlead", "name": "Tech lead", "role": "techlead", "program": "grok", "model": "grok-4.7-high", "args": ["--effort", "high"], "brief": "briefs/techlead.md", "description": "Сильная модель: design и tasks, без кода." },
+    { "id": "qa", "name": "QA", "role": "qa", "program": "claude", "model": "", "args": ["--agent", "l2-workflow:tdd-red"], "brief": "briefs/qa.md", "description": "Пишет красные тесты." },
+    { "id": "developer", "name": "Developer", "role": "developer", "program": "claude", "model": "", "args": ["--agent", "l2-workflow:implementer"], "brief": "briefs/developer.md", "description": "Правит код по конкретной задаче." },
+    { "id": "reviewer", "name": "Reviewer", "role": "reviewer", "program": "claude", "model": "opus", "args": ["--effort", "high"], "brief": "briefs/reviewer.md", "description": "Сильная модель для ревью." },
+    { "id": "devops", "name": "Dev ops", "role": "devops", "program": "claude", "model": "haiku", "args": ["--effort", "low"], "brief": "briefs/devops.md", "description": "Окружение, не продуктовый код." }
+  ]
+}

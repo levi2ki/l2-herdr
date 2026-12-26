@@ -1,0 +1,18 @@
+{
+  "place": "none",
+  "size": 260,
+  "title": "l2-team",
+  "palette": [
+    {
+      "title": "l2-team",
+      "command": "mod.open",
+      "args": { "name": "l2-team" },
+      "words": "l2-team team roles agents pm qa"
+    },
+    {
+      "title": "Обновить l2-team",
+      "command": "l2-team.refresh",
+      "words": "l2-team refresh reload обновить"
+    }
+  ]
+}
