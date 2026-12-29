@@ -10,9 +10,9 @@
       "words": "l2-team team roles agents pm qa"
     },
     {
-      "title": "Обновить l2-team",
+      "title": "Refresh l2-team",
       "command": "l2-team.refresh",
-      "words": "l2-team refresh reload обновить"
+      "words": "l2-team refresh reload"
     }
   ]
 }

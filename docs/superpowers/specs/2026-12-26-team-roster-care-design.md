@@ -1,30 +1,30 @@
-# Уход за составом команды
+# Team roster care
 
-Дата: 2026-12-26
-Статус: утверждено
+Date: 2026-12-26
+Status: approved
 
-## Зачем
+## Why
 
-Состав уже создаётся и запускается. Дальше его нужно править, останавливать и проверять без ручной правки файлов.
+The roster can already be created and started. Next it needs to be edited, stopped, and checked without editing files by hand.
 
-## Порядок
+## Order
 
-1. Пустые роли не показывать.
-2. Правка и удаление участника. Бриф правится тем же многострочным полем, без markdown-превью.
-3. Остановка живой сессии со строки.
-4. Схема `.l2-team/team.schema.json` и `"$schema": "./team.schema.json"` в `team.json`.
+1. Do not show empty roles.
+2. Edit and delete a member. The brief is edited in the same multiline field, without markdown preview.
+3. Stop a live session from the row.
+4. Schema `.l2-team/team.schema.json` and `"$schema": "./team.schema.json"` in `team.json`.
 
-## Поведение
+## Behavior
 
-- Группа роли видна, только если в ней есть участник.
-- Клик по незапущенной строке открывает правку. Клик по живой строке открывает агента. Правка живого участника открывается отдельной кнопкой.
-- Id при переименовании не меняется. Бриф остаётся `briefs/<id>.md`.
-- Пустой бриф при правке допустим.
-- Удаление спрашивает подтверждение. Живого участника сначала нужно остановить.
-- Удаление убирает члена из `team.json` и его файл брифа.
-- Остановка: `hc kill` терминала участника, затем закрытие вкладки, если она осталась.
-- Схема не проверяет, пуст ли текст брифа. Поле `description` необязательное.
+- A role group is visible only when it has a member.
+- A click on an unstarted row opens edit. A click on a live row opens the agent. Edit of a live member opens from a separate button.
+- The id does not change on rename. The brief stays `briefs/<id>.md`.
+- An empty brief is allowed on edit.
+- Delete asks for confirmation. A live member must be stopped first.
+- Delete removes the member from `team.json` and their brief file.
+- Stop: `hc kill` on the member terminal, then close the tab if it remains.
+- The schema does not check whether the brief text is empty. The `description` field is optional.
 
-## Не входит
+## Out of scope
 
-- Markdown-редактор и превью брифа.
+- Markdown editor and brief preview.

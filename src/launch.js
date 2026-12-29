@@ -1,7 +1,7 @@
 import { briefFile, readBrief } from "./team-store.js";
 
 export function kickoff(briefPath) {
-  return `Прочитай ${briefPath} и следуй ему. Если сессия длинная, перечитай этот файл.`;
+  return `Read ${briefPath} and follow it. If the session is long, re-read this file.`;
 }
 
 function codexArgs(args) {
@@ -22,8 +22,11 @@ function codexArgs(args) {
   return next;
 }
 
-export function launchArgv({ member, briefPath, platform }) {
-  void platform;
+function shellQuote(value) {
+  return `'${String(value).replace(/'/g, `'\\''`)}'`;
+}
+
+function programArgv({ member, briefPath }) {
   const program = String(member?.program ?? "").trim();
   const model = String(member?.model ?? "").trim();
   const args = program === "codex" ? codexArgs(member.args ?? []) : (member.args ?? []);
@@ -34,6 +37,12 @@ export function launchArgv({ member, briefPath, platform }) {
     ...args,
     kickoff(briefPath),
   ];
+}
+
+export function launchArgv({ member, briefPath, platform }) {
+  const argv = programArgv({ member, briefPath });
+  if (platform === "win32") return argv;
+  return ["zsh", "-lic", argv.map(shellQuote).join(" ")];
 }
 
 export function assertBrief(dir, member) {

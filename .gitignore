@@ -1,0 +1,10 @@
+# Editors
+.idea/
+.vscode/
+*.iml
+
+# Local agent/session leftovers
+.superpowers/
+.DS_Store
+*.swp
+*~

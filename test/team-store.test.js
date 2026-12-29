@@ -33,24 +33,24 @@ test("save and load round-trip, missing brief throws", () => {
 test("load keeps member description and old members without it", () => {
   const dir = tmp();
   saveTeam(dir, { members: [
-    { id: "dev", name: "Dev", role: "developer", program: "claude", model: "", args: [], brief: "briefs/dev.md", description: "Сильная модель, можно отдать сложный баг." },
+    { id: "dev", name: "Dev", role: "developer", program: "claude", model: "", args: [], brief: "briefs/dev.md", description: "Strong model, can take a hard bug." },
     { id: "pm", name: "PM", role: "pm", program: "claude", model: "haiku", args: [], brief: "briefs/pm.md" },
   ] });
   const members = loadTeam(dir).members;
-  assert.equal(members[0].description, "Сильная модель, можно отдать сложный баг.");
+  assert.equal(members[0].description, "Strong model, can take a hard bug.");
   assert.equal("description" in members[1], false);
 });
 
 test("updateMember renames without changing id and rejects a taken name", () => {
   const team = { members: [
-    { id: "hulk", name: "Халк", role: "developer", program: "claude", model: "haiku", args: [], brief: "briefs/hulk.md" },
+    { id: "hulk", name: "Hulk", role: "developer", program: "claude", model: "haiku", args: [], brief: "briefs/hulk.md" },
     { id: "bob", name: "Bob", role: "techlead", program: "grok", model: "", args: [], brief: "briefs/bob.md" },
   ] };
-  const next = updateMember(team, "hulk", { name: "Халк Второй", role: "developer", description: "крушить" });
+  const next = updateMember(team, "hulk", { name: "Hulk Two", role: "developer", description: "smash" });
   assert.equal(next.members[0].id, "hulk");
-  assert.equal(next.members[0].name, "Халк Второй");
+  assert.equal(next.members[0].name, "Hulk Two");
   assert.equal(next.members[0].brief, "briefs/hulk.md");
-  assert.equal(next.members[0].description, "крушить");
+  assert.equal(next.members[0].description, "smash");
   assert.throws(() => updateMember(team, "hulk", { name: "Bob" }));
 });
 
@@ -58,28 +58,30 @@ test("removeMember drops the member and save writes schema", () => {
   const dir = tmp();
   const member = { id: "pm", name: "PM", role: "pm", program: "claude", model: "haiku", args: [], brief: "briefs/pm.md" };
   saveTeam(dir, { members: [member] });
-  writeBrief(dir, member, "бриф");
+  writeBrief(dir, member, "brief");
   const team = loadTeam(dir);
   const next = removeMember(team, "pm");
   assert.equal(next.members.length, 0);
   saveTeam(dir, next);
-  saveBrief(dir, member, "новый");
-  assert.equal(readBrief(dir, member), "новый");
+  saveBrief(dir, member, "updated");
+  assert.equal(readBrief(dir, member), "updated");
   const saved = JSON.parse(fs.readFileSync(path.join(dir, ".l2-team", "team.json"), "utf8"));
   assert.equal(saved.$schema, "./team.schema.json");
   const schema = JSON.parse(fs.readFileSync(path.join(dir, ".l2-team", "team.schema.json"), "utf8"));
   assert.equal(schema.properties.members.items.properties.role.enum.includes("developer"), true);
   assert.equal(schema.properties.members.items.required.includes("description"), false);
+  assert.equal(schema.properties.members.items.additionalProperties, false);
+  assert.equal(schema.additionalProperties, undefined);
 });
 
 test("old team.json and briefs move into .l2-team", () => {
   const dir = tmp();
-  fs.writeFileSync(path.join(dir, "team.json"), JSON.stringify({ members: [{ id: "hulk", name: "Халк", role: "developer", program: "claude", model: "", args: [], brief: "briefs/hulk.md" }] }));
+  fs.writeFileSync(path.join(dir, "team.json"), JSON.stringify({ members: [{ id: "hulk", name: "Hulk", role: "developer", program: "claude", model: "", args: [], brief: "briefs/hulk.md" }] }));
   fs.mkdirSync(path.join(dir, "briefs"));
-  fs.writeFileSync(path.join(dir, "briefs", "hulk.md"), "крушить");
+  fs.writeFileSync(path.join(dir, "briefs", "hulk.md"), "smash");
   const team = loadTeam(dir);
-  assert.equal(team.members[0].name, "Халк");
+  assert.equal(team.members[0].name, "Hulk");
   assert.equal(fs.existsSync(path.join(dir, "team.json")), false);
   assert.equal(fs.existsSync(path.join(dir, "briefs")), false);
-  assert.equal(readBrief(dir, team.members[0]), "крушить");
+  assert.equal(readBrief(dir, team.members[0]), "smash");
 });

@@ -1,8 +1,8 @@
 # l2-herdr
 
-Команда агентов для Herdr. Мод `l2-team` показывает состав проекта, запускает участников и останавливает их сессии.
+Agent team for Herdr. The `l2-team` mod shows the project roster, starts members, and stops their sessions.
 
-Состав лежит в папке проекта:
+The roster lives in the project folder:
 
 ```text
 .l2-team/
@@ -11,31 +11,33 @@
   briefs/<id>.md
 ```
 
-`team.json` хранит имя, роль, программу, модель, аргументы, путь к брифу и необязательное описание. Бриф — отдельный markdown-файл: агент читает его при старте и может перечитать в длинной сессии.
+`team.json` stores name, role, program, model, arguments, brief path, and an optional description. A brief is a separate markdown file: the agent reads it at start and can re-read it in a long session.
 
-Стартовый состав на семь ролей лежит в `starter/`. Kelpie здесь не используется: это отдельный репозиторий.
+The seven-role starter roster is in `starter/.l2-team/`. Kelpie is not used here: it is a separate repository.
 
-## Что умеет мод
+## What the mod does
 
-Панель `l2-team` открывается кнопкой в правой колонке layout «Команда».
+The `l2-team` panel opens from the button in the right column of the Team layout.
 
-- Показывает участников по ролям. Пустые роли скрыты.
-- Строка: иконка программы, имя, описание второй строкой с многоточием.
-- `+` создаёт участника: имя, роль, программа, модель, аргументы, описание, бриф. Save только пишет состав, агент не стартует.
-- Карандаш правит незапущенного участника. Id при переименовании не меняется.
-- Удаление спрашивает «Точно удалить» и убирает члена вместе с брифом. Живого сначала нужно остановить.
-- `▶` запускает участника в текущем пространстве. Если он уже запущен, открывает его терминал.
-- У живой строки видны статус и `❚❚`. Пауза завершает сессию через `hc kill`; вкладку Herdr закрывает сам.
-- Клик по живой строке фокусирует агента. Запущенного участника править нельзя.
-- Панель читает `.l2-team` текущего пространства и перечитывает состав при изменении файлов.
+- Shows members by role. Empty roles are hidden.
+- A row shows the program icon, the name, and the description on a second line with an ellipsis.
+- `+` creates a member: name, role, program, model, arguments, description, brief. Save only writes the roster. The agent does not start.
+- The pencil edits a member who is not running. The id does not change on rename.
+- Delete asks for confirmation and removes the member and the brief. Stop a live member first.
+- `▶` starts the member in the current space. If they are already running, it opens their terminal.
+- A live row shows status and `❚❚`. Pause ends the session with `hc kill`. Herdr closes the tab itself.
+- Clicking a live row focuses the agent. A running member cannot be edited.
+- The panel reads `.l2-team` from the live folder of the current space and reloads when those files change.
 
-Роли: PM, Orchestrator, Tech lead, QA, Reviewer, Developer, Dev ops.
+Roles: PM, Orchestrator, Tech lead, QA, Reviewer, Developer, Dev ops.
 
-Если оркестратор уже запущен, остальных поднимает он. Если нет, `▶` на его строке запускает оркестратора.
+If the orchestrator is already running, they start the others. If not, `▶` on the orchestrator row starts the orchestrator.
 
-## Установка
+On macOS, Play starts the program through `zsh -lic` so `.zshrc` functions load.
 
-Скопируйте мод в Herdr:
+## Install
+
+Copy the mod into Herdr:
 
 ```sh
 mkdir -p ~/.config/herdr-app/mods/l2-team
@@ -43,26 +45,26 @@ cp mods/l2-team/main.js mods/l2-team/mod.json mods/l2-team/team-store.js mods/l2
 herdr-app check ~/.config/herdr-app/mods/l2-team
 ```
 
-Layout «Команда» должен содержать блок `l2-team`. Исходник мода — `mods/l2-team` этого репозитория, Herdr запускает копию из `~/.config/herdr-app/mods/l2-team`.
+The Team layout must contain the `l2-team` block. The mod source is `mods/l2-team` in this repository. Herdr runs the copy in `~/.config/herdr-app/mods/l2-team`.
 
-Чтобы положить стартовый состав в проект:
+To put the starter roster in a project:
 
 ```sh
 mkdir -p .l2-team/briefs
-cp starter/team.json .l2-team/team.json
-cp starter/briefs/*.md .l2-team/briefs/
+cp starter/.l2-team/team.json .l2-team/team.json
+cp starter/.l2-team/briefs/*.md .l2-team/briefs/
 ```
 
-После ручной правки состава обновите панель: `herdr-app do l2-team.refresh`, либо создайте или троньте `.l2-team/.refresh`.
+After a manual roster edit, refresh the panel: `herdr-app do l2-team.refresh`, or create or touch `.l2-team/.refresh`.
 
-## Ограничения
+## Limits
 
-- Нужно открытое пространство с папкой проекта.
-- Пространство на другой машине пока не поддерживается.
-- Play рассчитан на macOS: `claude`, `grok`, `codex`.
-- Цвета панели берутся из темы Herdr. Отступы и размеры задаёт сам мод.
+- A space with a project folder must be open.
+- A space on another machine is not supported yet.
+- Play on macOS starts `claude`, `grok`, and `codex` through `zsh -lic`. Windows still starts the program directly.
+- Panel colors come from the Herdr theme. Spacing is set by the mod.
 
-## Проверка
+## Check
 
 ```sh
 node --test test/*.test.js

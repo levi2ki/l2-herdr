@@ -7,31 +7,42 @@ import { assertBrief, kickoff, launchArgv } from "../src/launch.js";
 
 const pm = { id: "pm", name: "PM", role: "pm", program: "claude", model: "haiku", args: ["--effort", "low"], brief: "briefs/pm.md" };
 const dev = { id: "developer", name: "Developer", role: "developer", program: "claude", model: "", args: ["--agent", "l2-workflow:implementer"], brief: "briefs/developer.md" };
-const lead = { id: "techlead", name: "Tech lead", role: "techlead", program: "grok", model: "grok-4.7-high", args: ["--effort", "high"], brief: "briefs/techlead.md" };
+const leadMember = { id: "techlead", name: "Tech lead", role: "techlead", program: "grok", model: "grok-4.7-high", args: ["--effort", "high"], brief: "briefs/techlead.md" };
 const codex = { id: "bubble-gulp", name: "Bubble Gulp", role: "developer", program: "codex", model: "gpt-6-luna", args: ["--effort=low"], brief: "briefs/bubble-gulp.md" };
 
 test("kickoff names the brief path and asks to re-read it", () => {
   const text = kickoff("/proj/briefs/pm.md");
   assert.match(text, /\/proj\/briefs\/pm\.md/);
-  assert.match(text, /перечитай/i);
+  assert.match(text, /re-read/i);
 });
 
-test("launchArgv keeps model and args, no zsh", () => {
-  assert.deepEqual(launchArgv({ member: pm, briefPath: "/proj/briefs/pm.md", platform: "darwin" }), [
-    "claude", "--model", "haiku", "--effort", "low", kickoff("/proj/briefs/pm.md"),
-  ]);
+test("launchArgv on macOS starts through login zsh so shell functions load", () => {
+  const argv = launchArgv({ member: pm, briefPath: "/proj/briefs/pm.md", platform: "darwin" });
+  assert.deepEqual(argv.slice(0, 2), ["zsh", "-lic"]);
+  assert.match(argv[2], /'claude'/);
+  assert.match(argv[2], /'--model'/);
+  assert.match(argv[2], /'haiku'/);
+  assert.match(argv[2], /'--effort'/);
+  assert.match(argv[2], /'low'/);
+  assert.match(argv[2], /re-read/);
+  const lead = launchArgv({ member: leadMember, briefPath: "/proj/briefs/techlead.md", platform: "darwin" });
+  assert.equal(lead[0], "zsh");
+  assert.match(lead[2], /'grok'/);
+  assert.match(lead[2], /'grok-4.7-high'/);
+});
+
+test("launchArgv on Windows stays a direct program argv", () => {
   assert.deepEqual(launchArgv({ member: dev, briefPath: "/proj/briefs/developer.md", platform: "win32" })[0], "claude");
   assert.equal(launchArgv({ member: dev, briefPath: "/proj/briefs/developer.md", platform: "win32" }).includes("zsh"), false);
-  assert.deepEqual(launchArgv({ member: lead, briefPath: "/proj/briefs/techlead.md", platform: "darwin" }).slice(0, 5), [
-    "grok", "--model", "grok-4.7-high", "--effort", "high",
-  ]);
 });
 
 test("launchArgv starts Codex without Claude effort flags", () => {
-  assert.deepEqual(launchArgv({ member: codex, briefPath: "/proj/.l2-team/briefs/bubble-gulp.md", platform: "darwin" }), [
-    "codex", "--no-daemon", "--model", "gpt-6-luna", "-c", "model_reasoning_effort=low",
-    kickoff("/proj/.l2-team/briefs/bubble-gulp.md"),
-  ]);
+  const argv = launchArgv({ member: codex, briefPath: "/proj/.l2-team/briefs/bubble-gulp.md", platform: "darwin" });
+  assert.deepEqual(argv.slice(0, 2), ["zsh", "-lic"]);
+  assert.match(argv[2], /'codex'/);
+  assert.match(argv[2], /'--no-daemon'/);
+  assert.match(argv[2], /'model_reasoning_effort=low'/);
+  assert.equal(argv[2].includes("--effort"), false);
 });
 
 test("assertBrief throws when the brief file is missing", () => {

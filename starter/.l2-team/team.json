@@ -1,0 +1,40 @@
+{
+  "$schema": "./team.schema.json",
+  "members": [
+    {
+      "id": "orchestrator", "name": "Orchestrator", "role": "orchestrator", "program": "claude",
+      "model": "haiku", "args": ["--effort", "low"], "brief": "briefs/orchestrator.md",
+      "description": "Assigns work. Does not write code."
+    },
+    {
+      "id": "pm", "name": "PM", "role": "pm", "program": "claude", "model": "haiku",
+      "args": ["--effort", "low"], "brief": "briefs/pm.md",
+      "description": "Writes the proposal. Does not write code."
+    },
+    {
+      "id": "techlead", "name": "Tech lead", "role": "techlead", "program": "grok",
+      "model": "grok-4.7-high", "args": ["--effort", "high"], "brief": "briefs/techlead.md",
+      "description": "Strong model: design and tasks, no code."
+    },
+    {
+      "id": "qa", "name": "QA", "role": "qa", "program": "claude", "model": "sonnet",
+      "args": ["--effort", "high"], "brief": "briefs/qa.md",
+      "description": "Writes failing tests."
+    },
+    {
+      "id": "developer", "name": "Developer", "role": "developer", "program": "claude", "model": "haiku",
+      "args": ["--effort", "medium"], "brief": "briefs/developer.md",
+      "description": "Changes code for a specific task."
+    },
+    {
+      "id": "reviewer", "name": "Reviewer", "role": "reviewer", "program": "claude",
+      "model": "opus", "args": ["--effort", "high"], "brief": "briefs/reviewer.md",
+      "description": "Strong model for review."
+    },
+    {
+      "id": "devops", "name": "Dev ops", "role": "devops", "program": "claude", "model": "haiku",
+      "args": ["--effort", "low"], "brief": "briefs/devops.md",
+      "description": "Environment, not product code."
+    }
+  ]
+}

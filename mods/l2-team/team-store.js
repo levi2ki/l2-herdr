@@ -12,7 +12,7 @@ async function migrateLegacy(dir) {
   await exec("mkdir", ["-p", join(teamRoot(dir), "briefs")]);
   await exec("mv", [join(dir, "team.json"), teamFile(dir)]);
   const moved = await exec("sh", ["-c", 'if [ -d "$1/briefs" ]; then mv "$1/briefs/"* "$1/.l2-team/briefs/" 2>/dev/null || true; rmdir "$1/briefs" 2>/dev/null || true; fi', "sh", dir]);
-  if (moved.code !== 0) throw new Error((moved.stderr || "Не удалось перенести брифы в .l2-team").trim());
+  if (moved.code !== 0) throw new Error((moved.stderr || "Could not move briefs into .l2-team").trim());
 }
 
 export async function loadTeam(dir) {
@@ -23,7 +23,7 @@ export async function loadTeam(dir) {
   try {
     team = JSON.parse(text);
   } catch {
-    throw new Error(`Не читается .l2-team/team.json в ${dir}`);
+    throw new Error(`Cannot read .l2-team/team.json in ${dir}`);
   }
   return { members: Array.isArray(team?.members) ? team.members : [], raw: text, extra: team };
 }
@@ -39,6 +39,7 @@ export const TEAM_SCHEMA = {
       items: {
         type: "object",
         required: ["id", "name", "role", "program", "model", "args", "brief"],
+        additionalProperties: false,
         properties: {
           id: { type: "string", minLength: 1 },
           name: { type: "string", minLength: 1 },
@@ -76,14 +77,14 @@ export function briefFile(dir, member) {
 
 export async function readBrief(dir, member) {
   const text = await readTextFile(briefFile(dir, member));
-  if (text == null) throw new Error(`Нет брифа: ${member.brief}`);
+  if (text == null) throw new Error(`Missing brief: ${member.brief}`);
   return text;
 }
 
 export async function writeBrief(dir, member, text) {
   const file = briefFile(dir, member);
   const current = await readTextFile(file);
-  if (current != null) throw new Error(`Бриф уже есть: ${member.brief}`);
+  if (current != null) throw new Error(`Brief already exists: ${member.brief}`);
   await saveBrief(dir, member, text);
 }
 
@@ -98,7 +99,7 @@ export async function removeBrief(dir, member) {
   const file = briefFile(dir, member);
   if (await readTextFile(file) == null) return;
   const gone = await exec("rm", [file]);
-  if (gone.code !== 0) throw new Error((gone.stderr || `Не удалось удалить ${member.brief}`).trim());
+  if (gone.code !== 0) throw new Error((gone.stderr || `Could not delete ${member.brief}`).trim());
 }
 
 const ROLE_ALIASES = {
@@ -121,22 +122,22 @@ export function normalizeRole(role) {
 export function addMember(team, member) {
   const name = String(member?.name ?? "").trim();
   const role = normalizeRole(member?.role);
-  if (!name) throw new Error("Нужно имя члена команды.");
-  if (!role) throw new Error("Роль: pm, orchestrator, techlead, qa, reviewer, developer или devops.");
+  if (!name) throw new Error("Member name is required.");
+  if (!role) throw new Error("Role must be pm, orchestrator, techlead, qa, reviewer, developer, or devops.");
   const taken = (team.members ?? []).some((item) => String(item.name ?? "").trim().toLowerCase() === name.toLowerCase());
-  if (taken) throw new Error(`Член с именем ${name} уже есть.`);
+  if (taken) throw new Error(`A member named ${name} already exists.`);
   return { ...team, members: [...(team.members ?? []), { ...member, name, role }] };
 }
 
 export function updateMember(team, id, patch) {
   const current = (team.members ?? []).find((item) => item.id === id);
-  if (!current) throw new Error("Участник больше не в составе.");
+  if (!current) throw new Error("Member is no longer on the team.");
   const name = String(patch?.name ?? current.name ?? "").trim();
   const role = normalizeRole(patch?.role ?? current.role);
-  if (!name) throw new Error("Нужно имя члена команды.");
-  if (!role) throw new Error("Роль: pm, orchestrator, techlead, qa, reviewer, developer или devops.");
+  if (!name) throw new Error("Member name is required.");
+  if (!role) throw new Error("Role must be pm, orchestrator, techlead, qa, reviewer, developer, or devops.");
   const taken = (team.members ?? []).some((item) => item.id !== id && String(item.name ?? "").trim().toLowerCase() === name.toLowerCase());
-  if (taken) throw new Error(`Член с именем ${name} уже есть.`);
+  if (taken) throw new Error(`A member named ${name} already exists.`);
   const next = { ...current, ...patch, id, name, role, brief: current.brief };
   if (!String(next.description ?? "").trim()) delete next.description;
   return { ...team, members: team.members.map((item) => item.id === id ? next : item) };

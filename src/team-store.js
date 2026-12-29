@@ -45,6 +45,7 @@ export const TEAM_SCHEMA = {
       items: {
         type: "object",
         required: ["id", "name", "role", "program", "model", "args", "brief"],
+        additionalProperties: false,
         properties: {
           id: { type: "string", minLength: 1 },
           name: { type: "string", minLength: 1 },
@@ -79,7 +80,7 @@ export function readBrief(dir, member) {
   try {
     return fs.readFileSync(file, "utf8");
   } catch (error) {
-    if (error && error.code === "ENOENT") throw new Error(`Нет брифа: ${member.brief}`);
+    if (error && error.code === "ENOENT") throw new Error(`Missing brief: ${member.brief}`);
     throw error;
   }
 }
@@ -99,22 +100,22 @@ export function saveBrief(dir, member, text) {
 export function addMember(team, member) {
   const name = String(member?.name ?? "").trim();
   const role = String(member?.role ?? "").trim();
-  if (!name) throw new Error("Нужно имя члена команды.");
-  if (!role) throw new Error("Нужна роль члена команды.");
+  if (!name) throw new Error("Member name is required.");
+  if (!role) throw new Error("Member role is required.");
   const taken = (team.members ?? []).some((item) => String(item.name ?? "").trim().toLowerCase() === name.toLowerCase());
-  if (taken) throw new Error(`Член с именем ${name} уже есть.`);
+  if (taken) throw new Error(`A member named ${name} already exists.`);
   return { members: [...(team.members ?? []), { ...member, name, role }] };
 }
 
 export function updateMember(team, id, patch) {
   const current = (team.members ?? []).find((item) => item.id === id);
-  if (!current) throw new Error("Участник больше не в составе.");
+  if (!current) throw new Error("Member is no longer on the team.");
   const name = String(patch?.name ?? current.name ?? "").trim();
   const role = String(patch?.role ?? current.role ?? "").trim();
-  if (!name) throw new Error("Нужно имя члена команды.");
-  if (!role) throw new Error("Нужна роль члена команды.");
+  if (!name) throw new Error("Member name is required.");
+  if (!role) throw new Error("Member role is required.");
   const taken = (team.members ?? []).some((item) => item.id !== id && String(item.name ?? "").trim().toLowerCase() === name.toLowerCase());
-  if (taken) throw new Error(`Член с именем ${name} уже есть.`);
+  if (taken) throw new Error(`A member named ${name} already exists.`);
   const next = { ...current, ...patch, id, name, role, brief: current.brief };
   if (!String(next.description ?? "").trim()) delete next.description;
   return { ...team, members: team.members.map((item) => item.id === id ? next : item) };

@@ -1,27 +1,27 @@
-# Описание участника команды
+# Team member description
 
-Дата: 2026-12-26
-Статус: утверждено
+Date: 2026-12-26
+Status: approved
 
-## Зачем
+## Why
 
-Оркестратор раздаёт работу по составу. Роль и модель сами не говорят, кому отдать сложный баг. Нужна короткая пометка: что умеет этот участник и какой у него характер работы.
+The orchestrator assigns work from the roster. Role and model alone do not say who should take a hard bug. A short note is needed: what this member can do, and what kind of work they handle.
 
-## Цель
+## Goal
 
-У каждого члена команды есть необязательное поле `description`. Оркестратор читает его в `.l2-team/team.json`. На форме создания поле называется «Описание». В списке команды описание стоит второй строкой под именем и обрезается многоточием.
+Each team member has an optional `description` field. The orchestrator reads it in `.l2-team/team.json`. On the create form the field is named Description. In the team list the description sits on a second line under the name and is cut with an ellipsis.
 
-## Подходы
+## Approaches
 
-1. Поле `description` в `team.json`. Оркестратор уже читает этот файл. Короткий текст лежит рядом с ролью и моделью.
-2. Текст в начале брифа. Бриф читает сам участник, оркестратору пришлось бы открывать каждый файл.
-3. Отдельные файлы bio. Для одной-двух фраз это лишние файлы.
+1. A `description` field in `team.json`. The orchestrator already reads this file. The short text sits next to role and model.
+2. Text at the start of the brief. The member reads the brief; the orchestrator would have to open every file.
+3. Separate bio files. Extra files for one or two sentences.
 
-Берём первый подход.
+We take the first approach.
 
-## Данные
+## Data
 
-Член команды:
+Team member:
 
 ```json
 {
@@ -32,57 +32,57 @@
   "model": "",
   "args": ["--agent", "l2-workflow:implementer"],
   "brief": "briefs/developer.md",
-  "description": "Сильная модель, можно отдать сложный баг."
+  "description": "Strong model, can take a hard bug."
 }
 ```
 
-- Поле необязательное. Нет поля или пустая строка — как сейчас.
-- Старые `team.json` без `description` загружаются как раньше.
-- Create сохраняет обрезанный текст. Пустое описание в JSON можно не писать.
-- Save по-прежнему не запускает агента.
+- The field is optional. A missing field or an empty string behaves as now.
+- Old `team.json` files without `description` load as before.
+- Create saves trimmed text. An empty description can be omitted from JSON.
+- Save still does not start the agent.
 
-## Экран
+## Screen
 
-Список остаётся узким. Длинных карточек нет.
+The list stays narrow. There are no long cards.
 
 ```text
 Developers                         2
-▶  Халк                         🦀
-   сильный разраб, сложные баги…
+▶  Hulk                         🦀
+   strong developer, hard bugs…
 ▶  Bubble Gulp                  ◆
-   лёгкие правки, короткие задачи…
+   light edits, short tasks…
 ```
 
-- Нет описания: строка как сейчас, одна линия с именем.
-- Есть описание: под именем вторая строка, мелкий приглушённый текст, одна линия, `.truncate()` с многоточием.
-- Имя по-прежнему обрезается многоточием.
-- Play, статус и значок программы остаются на своих местах.
+- No description: the row stays as now, one line with the name.
+- With a description: a second line under the name, small muted text, one line, `.truncate()` with an ellipsis.
+- The name is still cut with an ellipsis.
+- Play, status, and the program icon stay in place.
 
-Форма «Новый участник»:
+New member form:
 
-- Поля: Имя, Роль, Программа, Модель, Аргументы, Описание, Бриф.
-- «Описание» — однострочное поле, необязательное.
-- Подсказка: «Что умеет, кому какую работу».
+- Fields: Name, Role, Program, Model, Arguments, Description, Brief.
+- Description is a single-line optional field.
+- Placeholder: "What they do, and which work to give them".
 
-## Оркестратор
+## Orchestrator
 
-В `starter/briefs/orchestrator.md`: перед раздачей работы прочитай `.l2-team/team.json` и смотри `description` вместе с ролью, программой и моделью. По описанию решай, кому отдать задачу. Пустое описание значит опираться на роль и модель.
+In `starter/briefs/orchestrator.md`: before assigning work, read `.l2-team/team.json` and use `description` together with role, program, and model. Use the description to decide who gets the task. An empty description means rely on role and model.
 
-## Стартовый состав
+## Starter roster
 
-У семи стартовых членов короткие описания по их роли и модели. Модели не меняем.
+The seven starter members have short descriptions for their role and model. Do not change the models.
 
-Текущий состав `herdr-kelpie` руками не переписываем: поле можно дописать в `team.json`.
+Do not rewrite the current `herdr-kelpie` roster by hand: the field can be added in `team.json`.
 
-## Не входит
+## Out of scope
 
-- Редактирование участника в панели.
-- Показ полного описания по клику.
-- Отдельная схема JSON, пока её снова не попросят.
+- Editing a member in the panel.
+- Showing the full description on click.
+- A separate JSON schema, until it is asked for again.
 
-## Проверка
+## Check
 
 - `node --test test/*.test.js`
-- Create пишет `description`, пустое поле не ломает сохранение.
-- Строка с длинным описанием не раздувает карточку: текст в одну линию с многоточием.
-- После правок мода скопировать файлы в `~/.config/herdr-app/mods/l2-team` и проверить `herdr-app check`.
+- Create writes `description`; an empty field does not break save.
+- A long description does not inflate the card: the text stays on one line with an ellipsis.
+- After mod edits, copy the files to `~/.config/herdr-app/mods/l2-team` and run `herdr-app check`.

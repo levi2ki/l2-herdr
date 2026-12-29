@@ -1,23 +1,23 @@
-# Команда: состав, создание, Play
+# Team: roster, create, Play
 
-Дата: 2026-12-25
-Статус: утверждено
+Date: 2026-12-25
+Status: approved
 
-## Зачем
+## Why
 
-Команда важнее доски. Репозиторий `herdr-kelpie` остаётся референсом: читаем приёмы, код не переписываем и в Herdr не ставим. Своя работа живёт в `/Users/amakarov008/Documents/proj/l2-herdr`. Мод команды называется `l2-team`.
+The team matters more than the board. The `herdr-kelpie` repository stays a reference: we read techniques, we do not rewrite the code, and we do not install it in Herdr. Our work lives in `/Users/amakarov008/Documents/proj/l2-herdr`. The team mod is named `l2-team`.
 
-## Цель этого шага
+## Goal of this step
 
-1. Хранение команды: `.l2-team/team.json` и `.l2-team/briefs/<id>.md`.
-2. Базовое создание члена. Красота потом.
-3. Экран команды по образцу текущего мода `team` в Herdr. Один «+» открывает создание. Play стоит у строки члена и запускает этого человека.
+1. Team storage: `.l2-team/team.json` and `.l2-team/briefs/<id>.md`.
+2. Basic member create. Polish later.
+3. Team screen modeled on the current Herdr `team` mod. One `+` opens create. Play sits on the member row and starts that person.
 
-## Состав по умолчанию
+## Default roster
 
-Orchestrator, PM, Tech lead, QA, Developer, Reviewer, Dev ops. Team lead на этом шаге нет.
+Orchestrator, PM, Tech lead, QA, Developer, Reviewer, Dev ops. There is no Team lead in this step.
 
-Запуск:
+Launch:
 
 - PM, Orchestrator, Dev ops: `claude --model haiku --effort low`
 - Tech lead: `grok --model grok-4.7-high --effort high`
@@ -25,24 +25,24 @@ Orchestrator, PM, Tech lead, QA, Developer, Reviewer, Dev ops. Team lead на э
 - QA: `claude --agent l2-workflow:tdd-red`
 - Reviewer: `claude --model opus --effort high`
 
-Модели не меняем.
+Do not change the models.
 
-Роли брифов:
+Brief roles:
 
-- PM пишет OpenSpec proposal. Код не пишет.
-- Tech lead по proposal, уже лежащим спекам и только затронутому легаси пишет design и tasks. Код и тесты не пишет.
-- QA пишет красные тесты. Непонятный баг разбирает QA или Reviewer.
-- Developer получает конкретный пункт tasks или уже разобранное «что сломано и что исправить» и правит только это.
-- Reviewer делает ревью.
-- Dev ops занимается окружением, продуктовый код не пишет.
-- Orchestrator раздаёт работу, код не пишет. Поднимает остальных, когда сам уже запущен.
+- PM writes the OpenSpec proposal. Does not write code.
+- Tech lead writes design and tasks from the proposal, existing specs, and only the legacy this work touches. Does not write code or tests.
+- QA writes failing tests. QA or the Reviewer investigates an unclear bug.
+- Developer receives a specific tasks item, or an already diagnosed "what is broken and what to fix", and changes only that.
+- Reviewer reviews.
+- Dev ops handles the environment and does not write product code.
+- Orchestrator assigns work and does not write code. Starts the others once already running.
 
-В каждом брифе есть строка: если сессия длинная, перечитай этот файл.
+Each brief has the line: if the session is long, re-read this file.
 
-## Экран
+## Screen
 
 ```text
-Команда                         +
+Team                            +
 PM
   Pat                      ▶
 Orchestrator
@@ -59,30 +59,30 @@ Dev ops
   …
 ```
 
-- «+» открывает форму: имя, роль, программа, модель, `args`, бриф. Save пишет члена в состав. Агент не стартует.
-- Play у члена запускает его программу в папке текущего пространства. Первое сообщение короткое: прочитай свой бриф по пути к файлу.
-- Если оркестратор уже работает, остальных поднимает он. Если нет, Play у его строки запускает оркестратора.
+- `+` opens the form: name, role, program, model, `args`, brief. Save writes the member to the roster. The agent does not start.
+- Play on a member starts their program in the current space folder. The first message is short: read your brief at the file path.
+- If the orchestrator is already running, they start the others. If not, Play on the orchestrator row starts the orchestrator.
 
-## Где лежит команда
+## Where the team lives
 
-Мод читает и пишет `.l2-team/team.json` и `.l2-team/briefs/` в папке текущего пространства, то есть в репозитории проекта. В `l2-herdr` лежит сам мод `l2-team` и стартовый состав в `starter/`, который можно положить в проект.
+The mod reads and writes `.l2-team/team.json` and `.l2-team/briefs/` in the current space folder, that is, in the project repository. `l2-herdr` holds the `l2-team` mod itself and the starter roster in `starter/`, which can be copied into a project.
 
-Текущие `~/.config/herdr-app/mods/team`, `team-tabs`, `layouts/team.json` и `~/.config/herdr-core/templates` не меняем. Новый мод сначала живёт только в `l2-herdr`. В Herdr его копируем отдельно, когда человек согласится.
+Do not change the current `~/.config/herdr-app/mods/team`, `team-tabs`, `layouts/team.json`, or `~/.config/herdr-core/templates`. The new mod first lives only in `l2-herdr`. We copy it into Herdr separately, when the person agrees.
 
-## Не делаем сейчас
+## Out of scope now
 
-Доску Kelpie, worktree, GitLab, сторожа, правку старой панели.
+The Kelpie board, worktrees, GitLab, watchers, and edits to the old panel.
 
-## Платформы
+## Platforms
 
-Запуск не должен опираться только на zsh. На macOS команда члена — `claude` или `grok`. На Windows те же имена программ, без `zsh -lic`. Если Windows-старт в первой версии ещё не готов, macOS Play должен работать, а Windows — явно сказать, что старт там ещё не сделан.
+Launch must not depend only on zsh. On macOS the member command is `claude` or `grok`. On Windows the same program names, without `zsh -lic`. If Windows start is not ready in the first version, macOS Play must work, and Windows must say clearly that start is not done there yet.
 
-## Как делаем
+## How we do it
 
-Новый репозиторий, не форк Kelpie. Состав в JSON, брифы в markdown. Экран команды — отдельный мод Herdr, не доска Kelpie.
+A new repository, not a Kelpie fork. Roster in JSON, briefs in markdown. The team screen is a separate Herdr mod, not the Kelpie board.
 
-## Подходы
+## Approaches
 
-- Хранение: `team.json` плюс markdown-брифы. Один JSON со всем текстом хуже править. Шапка в каждом markdown прячет состав.
-- Запуск: создание члена и Play разделены, как в Kelpie. Старый «+» у роли сразу стартовал шаблон.
-- Play у члена, не у роли: у роли может быть несколько человек.
+- Storage: `team.json` plus markdown briefs. One JSON with all the text is harder to edit. A header in each markdown hides the roster.
+- Launch: member create and Play are separate, as in Kelpie. The old role `+` started a template immediately.
+- Play on the member, not the role: a role can have several people.

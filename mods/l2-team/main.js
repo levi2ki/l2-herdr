@@ -1,6 +1,6 @@
 import { View, div, image, svg } from "gpui-kit";
 import { h_flex, v_flex, Input, InputState, Textarea, TextareaState } from "gpui-base";
-import { agents, checking, exec, hc, nextCommand, run, spaces, terminals, theme, watchFolder, window } from "herdr";
+import { agents, checking, exec, focused, hc, nextCommand, panes, run, spaces, terminals, theme, watchFolder, window } from "herdr";
 import { addMember, ensureSchema, loadTeam, readBrief, removeBrief, removeMember, saveBrief, saveTeam, updateMember, writeBrief } from "./team-store.js";
 import { assertBrief, launchArgv } from "./launch.js";
 
@@ -46,6 +46,15 @@ function statusMark(t, status) {
 }
 
 const tabShown = (tabId) => spaces().some((space) => (space.tabs ?? []).some((tab) => localId(tab.id) === tabId));
+
+function spaceCwd(space) {
+  if (!space) return "";
+  const here = focused();
+  if (here?.space === space.id && here.cwd) return here.cwd;
+  const tabs = new Set((space.tabs ?? []).map((tab) => tab.id));
+  const pane = panes().find((item) => item.terminal && item.cwd && tabs.has(item.tab));
+  return pane?.cwd || space.folder || "";
+}
 
 function programIcon(program, t) {
   const key = String(program ?? "").trim();
@@ -112,7 +121,7 @@ export default class Team extends View {
   }
 
   folder() {
-    return this.space()?.folder || "";
+    return spaceCwd(this.space());
   }
 
   reload(cx) {
@@ -174,12 +183,12 @@ export default class Team extends View {
     this.role = "developer";
     this.roleOpen = false;
     this.form = {
-      name: InputState.new({ placeholder: "Имя", value: "" }),
-      program: InputState.new({ placeholder: "claude или grok", value: "claude" }),
-      model: InputState.new({ placeholder: "Модель", value: "" }),
+      name: InputState.new({ placeholder: "Name", value: "" }),
+      program: InputState.new({ placeholder: "claude or grok", value: "claude" }),
+      model: InputState.new({ placeholder: "Model", value: "" }),
       args: InputState.new({ placeholder: "--effort low", value: "" }),
-      description: InputState.new({ placeholder: "Что умеет, кому какую работу", value: "" }),
-      brief: TextareaState.new({ placeholder: "Бриф", value: "", rows: 8 }),
+      description: InputState.new({ placeholder: "What they do, and which work to give them", value: "" }),
+      brief: TextareaState.new({ placeholder: "Brief", value: "", rows: 8 }),
     };
     cx.notify();
   }
@@ -188,7 +197,7 @@ export default class Team extends View {
     const dir = this.folder();
     if (!dir) return;
     if (liveOf(member.id, this.space())) {
-      this.error = "Запущенного участника нельзя править.";
+      this.error = "Stop the member before editing.";
       cx.notify();
       return;
     }
@@ -196,7 +205,7 @@ export default class Team extends View {
       try {
         const team = await loadTeam(dir);
         const fresh = team.members.find((item) => item.id === member.id);
-        if (!fresh) throw new Error(`Участник ${member.name} больше не в составе.`);
+        if (!fresh) throw new Error(`${member.name} is no longer on the team.`);
         let brief = "";
         try { brief = await readBrief(dir, fresh); } catch { brief = ""; }
         this.creating = true;
@@ -206,12 +215,12 @@ export default class Team extends View {
         this.role = fresh.role;
         this.roleOpen = false;
         this.form = {
-          name: InputState.new({ placeholder: "Имя", value: fresh.name ?? "" }),
-          program: InputState.new({ placeholder: "claude или grok", value: fresh.program ?? "claude" }),
-          model: InputState.new({ placeholder: "Модель", value: fresh.model ?? "" }),
+          name: InputState.new({ placeholder: "Name", value: fresh.name ?? "" }),
+          program: InputState.new({ placeholder: "claude or grok", value: fresh.program ?? "claude" }),
+          model: InputState.new({ placeholder: "Model", value: fresh.model ?? "" }),
           args: InputState.new({ placeholder: "--effort low", value: (fresh.args ?? []).join(" ") }),
-          description: InputState.new({ placeholder: "Что умеет, кому какую работу", value: fresh.description ?? "" }),
-          brief: TextareaState.new({ placeholder: "Бриф", value: brief, rows: 8 }),
+          description: InputState.new({ placeholder: "What they do, and which work to give them", value: fresh.description ?? "" }),
+          brief: TextareaState.new({ placeholder: "Brief", value: brief, rows: 8 }),
         };
       } catch (error) {
         this.error = error?.message || String(error);
@@ -224,12 +233,12 @@ export default class Team extends View {
     const space = this.space();
     const dir = this.folder();
     if (!dir) {
-      this.error = "Откройте пространство с папкой проекта.";
+      this.error = "Open a space with a project folder.";
       cx.notify();
       return;
     }
     if (space?.machine) {
-      this.error = "Пространство на другой машине пока не поддерживается.";
+      this.error = "Spaces on another machine are not supported yet.";
       cx.notify();
       return;
     }
@@ -238,7 +247,7 @@ export default class Team extends View {
         const name = this.form.name.value().trim();
         const role = this.role;
         const brief = this.form.brief.value();
-        if (!this.editing && !brief.trim()) throw new Error("Нужен бриф.");
+        if (!this.editing && !brief.trim()) throw new Error("Brief is required.");
         const team = await loadTeam(dir);
         const args = this.form.args.value().trim() ? this.form.args.value().trim().split(/\s+/) : [];
         const description = this.form.description.value().trim();
@@ -253,7 +262,7 @@ export default class Team extends View {
         let next;
         if (this.editing) {
           const current = team.members.find((item) => item.id === this.editing);
-          if (!current) throw new Error("Участник больше не в составе.");
+          if (!current) throw new Error("Member is no longer on the team.");
           next = updateMember(team, this.editing, fields);
           await saveBrief(dir, current, brief);
         } else {
@@ -291,8 +300,8 @@ export default class Team extends View {
       try {
         const team = await loadTeam(dir);
         const current = team.members.find((item) => item.id === this.editing);
-        if (!current) throw new Error("Участник больше не в составе.");
-        if (liveOf(current.id, space)) throw new Error("Сначала остановите участника.");
+        if (!current) throw new Error("Member is no longer on the team.");
+        if (liveOf(current.id, space)) throw new Error("Stop the member first.");
         const next = removeMember(team, current.id);
         await saveTeam(dir, next, team.raw);
         await removeBrief(dir, current);
@@ -313,7 +322,7 @@ export default class Team extends View {
     cx.spawn(async (cx) => {
       try {
         const result = await hc(["kill", live.terminal]);
-        if (result.code !== 0) throw new Error((result.stderr || result.stdout || "Не удалось остановить").trim());
+        if (result.code !== 0) throw new Error((result.stderr || result.stdout || "Could not stop the member").trim());
       } catch (error) {
         this.error = error?.message || String(error);
       }
@@ -325,12 +334,12 @@ export default class Team extends View {
     const space = this.space();
     const dir = this.folder();
     if (!dir || !space) {
-      this.error = "Откройте пространство с папкой проекта.";
+      this.error = "Open a space with a project folder.";
       cx.notify();
       return;
     }
     if (space.machine) {
-      this.error = "Пространство на другой машине пока не поддерживается.";
+      this.error = "Spaces on another machine are not supported yet.";
       cx.notify();
       return;
     }
@@ -348,7 +357,7 @@ export default class Team extends View {
         const team = await loadTeam(dir);
         this.team = team;
         const fresh = team.members.find((item) => item.id === member.id);
-        if (!fresh) throw new Error(`Участник ${member.name} больше не в составе.`);
+        if (!fresh) throw new Error(`${member.name} is no longer on the team.`);
         const briefPath = await assertBrief(dir, fresh);
         const argv = launchArgv({ member: fresh, briefPath, platform: platformOf() });
         const spaceId = localId(space.id);
@@ -364,7 +373,7 @@ export default class Team extends View {
           ...argv,
         ]);
         if (result.code !== 0) {
-          this.error = (result.stderr || result.stdout || "").trim() || `Не удалось запустить ${fresh.name}`;
+          this.error = (result.stderr || result.stdout || "").trim() || `Could not start ${fresh.name}`;
           return;
         }
         if (await waitUntil(() => tabShown(tabId))) run("tab.rename", { id: tabId, name: fresh.name });
@@ -435,29 +444,29 @@ export default class Team extends View {
     }
     if (!space || !dir) {
       return v_flex().id("team-root").size_full().bg(t.background).text_color(t.foreground).p(12)
-        .child(div().text_size(12).text_color(t.dim).child("Откройте пространство с папкой проекта."));
+        .child(div().text_size(12).text_color(t.dim).child("Open a space with a project folder."));
     }
     if (space.machine) {
       return v_flex().id("team-root").size_full().bg(t.background).text_color(t.foreground).p(12)
-        .child(div().text_size(12).text_color(t.dim).child("Пространство на другой машине пока не поддерживается."));
+        .child(div().text_size(12).text_color(t.dim).child("Spaces on another machine are not supported yet."));
     }
     if (this.creating && this.form) {
       return v_flex().id("team-create").size_full().bg(t.background).text_color(t.foreground).p(12).gap(8).overflow_y_scrollbar()
-        .child(div().font_medium().text_size(12.5).child(this.editing ? "Участник" : "Новый участник"))
-        .child(this.labeled("Имя", this.field(this.form.name)))
-        .child(this.labeled("Роль", this.rolePicker()))
-        .child(this.labeled("Программа", this.field(this.form.program)))
-        .child(this.labeled("Модель", this.field(this.form.model)))
-        .child(this.labeled("Аргументы", this.field(this.form.args)))
-        .child(this.labeled("Описание", this.field(this.form.description)))
-        .child(this.labeled("Бриф", this.briefField(this.form.brief)))
+        .child(div().font_medium().text_size(12.5).child(this.editing ? "Member" : "New member"))
+        .child(this.labeled("Name", this.field(this.form.name)))
+        .child(this.labeled("Role", this.rolePicker()))
+        .child(this.labeled("Program", this.field(this.form.program)))
+        .child(this.labeled("Model", this.field(this.form.model)))
+        .child(this.labeled("Arguments", this.field(this.form.args)))
+        .child(this.labeled("Description", this.field(this.form.description)))
+        .child(this.labeled("Brief", this.briefField(this.form.brief)))
         .when(Boolean(this.error), (el) => el.child(div().text_size(11).text_color(t.blocked).child(this.error)))
         .child(h_flex().gap(8)
           .child(div().px(8).py(4).rounded(6).bg(t.hover).cursor_pointer().on_click((_e, cx) => this.saveMember(cx)).child("Save"))
-          .child(div().px(8).py(4).rounded(6).cursor_pointer().on_click((_e, cx) => { this.closeForm(); cx.notify(); }).child("Отмена"))
+          .child(div().px(8).py(4).rounded(6).cursor_pointer().on_click((_e, cx) => { this.closeForm(); cx.notify(); }).child("Cancel"))
           .when(Boolean(this.editing), (row) => row.child(div().px(8).py(4).rounded(6).cursor_pointer().text_color(t.blocked)
             .on_click((_e, cx) => this.deleteMember(cx))
-            .child(this.confirmDelete ? "Точно удалить" : "Удалить"))));
+            .child(this.confirmDelete ? "Delete?" : "Delete"))));
     }
     const team = this.team ?? { members: [] };
     const liveMembers = liveMap(space);
